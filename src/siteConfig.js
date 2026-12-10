@@ -48,7 +48,7 @@ export const SITE_CONFIGS = {
     name: "Rhapsody",
     city: "Saint-Ouen",
     technicians: [
-      { id: 1, name: "Nicodame" },
+      { id: 1, name: "Nicodeme" },
       { id: 2, name: "Yoan" },
       { id: 3, name: "Alvaro" },
       { id: 4, name: "Mamadou" },
