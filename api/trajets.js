@@ -31,6 +31,7 @@ const GARE_DU_NORD = {
 };
 
 const JASON_TRAIN_FROM = "stop_area:SNCF:87271007";
+const SNCF_COVERAGE_URL = "https://api.sncf.com/v1/coverage/sncf";
 const JASON_TRAIN_TO = "stop_area:SNCF:87276691";
 const JASON_TRANSFER_MINUTES = 10;
 
@@ -382,12 +383,28 @@ function addMinutesToDateTime(value, minutes) {
 // JASON : RECHERCHE DU TRAIN SNCF
 // ============================================================
 
+async function resolveSncfStation(apiKey, label, originalId) {
+  const headers = { Accept: "application/json", Authorization: `Basic ${Buffer.from(`${apiKey}:`).toString("base64")}` };
+  const params = new URLSearchParams({ q: label, "type[]": "stop_area", count: "20" });
+  const response = await fetchWithTimeout(`${SNCF_COVERAGE_URL}/places?${params}`, { headers });
+  if (!response.ok) throw new Error(`Recherche SNCF ${label}: HTTP ${response.status}`);
+  const data = await response.json();
+  const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const names = label === "Paris Nord" ? ["parisnord", "parisgaredunord", "garedunord", "parisnordparis", "parisgaredunordparis"] : [normalize(label), normalize(label.replace(/^Gare de /, ""))];
+  const places = (data.places || []).filter(p => p.embedded_type === "stop_area" && p.id);
+  const code = originalId.split(":").pop();
+  const match = places.find(p => p.id.endsWith(code)) || places.find(p => names.includes(normalize(p.stop_area?.name || p.name)));
+  if (!match) throw new Error(`Identifiant SNCF introuvable pour ${label}`);
+  return match.id;
+}
+
 async function calculateSncfTrain(
   apiKey,
   departureDateTime,
   fromStation = JASON_TRAIN_FROM,
   toStation = JASON_TRAIN_TO,
-  destinationLabel = "Gare de Compiègne"
+  destinationLabel = "Gare de Compiègne",
+  retry = true
 ) {
   if (!apiKey) {
     throw new Error(
@@ -430,6 +447,14 @@ async function calculateSncfTrain(
     throw new Error(
       `Réponse SNCF invalide (HTTP ${response.status})`
     );
+  }
+
+  if (response.status === 404 && retry) {
+    const [resolvedFrom, resolvedTo] = await Promise.all([
+      resolveSncfStation(apiKey, "Paris Nord", fromStation),
+      resolveSncfStation(apiKey, destinationLabel.replace(/^Gare de /, ""), toStation),
+    ]);
+    return calculateSncfTrain(apiKey, departureDateTime, resolvedFrom, resolvedTo, destinationLabel, false);
   }
 
   if (!response.ok) {
@@ -495,6 +520,16 @@ async function calculateSncfTrain(
 // JASON : TRAJET COMPLET LOUVRE -> COMPIÈGNE
 // ============================================================
 
+function elapsedMinutes(start, end) {
+  const parse = value => {
+    if (!/^\d{8}T\d{6}$/.test(value || "")) throw new Error("Horaire de trajet invalide");
+    return Date.UTC(+value.slice(0,4), +value.slice(4,6)-1, +value.slice(6,8), +value.slice(9,11), +value.slice(11,13), +value.slice(13,15));
+  };
+  const minutes = Math.round((parse(end) - parse(start)) / 60000);
+  if (minutes < 0) throw new Error("Durée de trajet incohérente");
+  return minutes;
+}
+
 async function calculateJason(apiKey, sncfApiKey) {
   if (!sncfApiKey) {
     throw new Error(
@@ -534,9 +569,7 @@ async function calculateJason(apiKey, sncfApiKey) {
   // TEMPS TOTAL.
 
   const totalMinutes =
-    firstLeg.duration +
-    JASON_TRANSFER_MINUTES +
-    train.duration;
+    elapsedMinutes(firstLeg.departureDateTime, train.arrivalDateTime);
 
   return {
     time: totalMinutes,
@@ -702,7 +735,7 @@ async function calculateRhapsody(apiKey, sncfApiKey) {
     );
 
     times.nicodeme =
-      firstLeg.duration + transferMinutes + train.duration;
+      elapsedMinutes(firstLeg.departureDateTime, train.arrivalDateTime);
 
     details.nicodeme = {
       key: "nicodeme",
@@ -783,8 +816,9 @@ export default async function handler(req, res) {
     // ========================================================
     // LA POSTE DU LOUVRE — CODE EXISTANT CONSERVÉ
     // ========================================================
+    const destinations = site === "lpdl" ? DESTINATIONS.filter(d => !["ghulam", "michael"].includes(d.key)) : DESTINATIONS;
     const settled = await mapInBatches(
-      DESTINATIONS,
+      destinations,
       4,
       destination => calculateDestination(destination, apiKey)
     );
@@ -795,7 +829,7 @@ export default async function handler(req, res) {
 
     // Récupération des résultats IDFM.
     settled.forEach((result, index) => {
-      const destination = DESTINATIONS[index];
+      const destination = destinations[index];
 
       const keys = destination.sharedKeys || [
         destination.key,
