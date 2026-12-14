@@ -6,7 +6,6 @@ export const SITE_CONFIGS = {
     technicians: [
       { id: 3, name: "Jason" },
       { id: 2, name: "Cédric" },
-      { id: 1, name: "Ghulam" },
       { id: 5, name: "Ayoub" },
     ],
     tenants: [
