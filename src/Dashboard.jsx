@@ -39,7 +39,6 @@ function techColors(name, index) {
   // On conserve les couleurs historiques de LPDL.
   if (n === "jason" || n === "jayson") return { color: "#B45309", light: "#FEF3C7", dot: "#F59E0B" };
   if (n === "cédric" || n === "cedric") return { color: "#047857", light: "#D1FAE5", dot: "#10B981" };
-  if (n === "ghulam") return { color: "#1D4ED8", light: "#DBEAFE", dot: "#3B82F6" };
   // Ayoub : rouge, comme demandé pour son nom et ses interventions.
   if (n === "ayoub") return { color: "#B91C1C", light: "#FEE2E2", dot: "#EF4444" };
   // 44 Châteaudun : Michael rouge, Kamal bleu.
@@ -2564,9 +2563,7 @@ const TRAJET_HABITUEL = SITE.id === "rhapsody"
       royer: 60,
     }
   : {
-      ghulam: 40,
       nathan: 35,
-      michael: 25,
       jason: 90,
       cedric: 81, // Gare de Longueville : référence 1 h 21 min selon l’itinéraire fourni
       liazide: 41,
@@ -2586,9 +2583,7 @@ const TRAJETS_CONFIG = SITE.id === "rhapsody"
       { key: "royer", nom: "Geoffroy Royer", dest: "Fublaines" },
     ]
   : [
-      { key: "ghulam", nom: "Ghulam", dest: "Lagny" },
       { key: "nathan", nom: "Nathan", dest: "Jean Moulin" },
-      { key: "michael", nom: "Michael", dest: "Nanterre" },
       { key: "jason", nom: "Jason", dest: "Gare de Compiègne" },
       { key: "cedric", nom: "Cédric", dest: "Gare de Longueville" },
       { key: "liazide", nom: "Liazide", dest: "Pierrelaye" },
@@ -3278,9 +3273,7 @@ export default function Dashboard() {
           royer: null,
         }
       : {
-          ghulam: 44,
           nathan: 30,
-          michael: 25,
           jason: 90,
           cedric: 81,
           liazide: 35,
@@ -3347,7 +3340,7 @@ export default function Dashboard() {
           if (!target[techId]) target[techId] = [];
           target[techId].push(task);
         });
-        // Reconstruire dans l'ordre Jason, Cédric, Ghulam (techniciens uniquement, pas Vinci dans le planning)
+        // Reconstruire dans l'ordre des techniciens configurés (techniciens uniquement, pas Vinci dans le planning)
         const newPlanning = TECHNICIANS.map(t => ({
           techId: t.id,
           tasks: planningByTechCurrent[t.id] || [],
@@ -3382,8 +3375,8 @@ export default function Dashboard() {
             ref: row.reference || "",
             title: row.titre || "",
             stage: stage,
-            tech: techIds[0] || TECHNICIANS[0]?.id,
-            techIds: techIds.length > 0 ? techIds : (TECHNICIANS[0] ? [TECHNICIANS[0].id] : []),
+            tech: techIds[0] ?? (SITE.id === "lpdl" && techNames.some(n => /^(michael|ghulam)$/i.test(n)) ? undefined : TECHNICIANS[0]?.id),
+            techIds: techIds.length > 0 ? techIds : (SITE.id === "lpdl" && techNames.some(n => /^(michael|ghulam)$/i.test(n)) ? [] : (TECHNICIANS[0] ? [TECHNICIANS[0].id] : [])),
             validator: row.validateur || undefined,
             startDate: parseAffairDate(
               row.date ||
