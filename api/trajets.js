@@ -480,10 +480,15 @@ async function calculateSncfTrain(
       ) &&
       Number.isFinite(Number(journey.duration)) &&
       journey.departure_date_time &&
-      journey.arrival_date_time
+      journey.arrival_date_time &&
+      /^\d{8}T\d{6}$/.test(journey.departure_date_time) &&
+      /^\d{8}T\d{6}$/.test(journey.arrival_date_time) &&
+      journey.departure_date_time >= departureDateTime &&
+      journey.arrival_date_time >= journey.departure_date_time &&
+      elapsedMinutes(departureDateTime, journey.arrival_date_time) <= 360
     )
     .sort(
-      (a, b) => Number(a.duration) - Number(b.duration)
+      (a, b) => a.arrival_date_time.localeCompare(b.arrival_date_time) || Number(a.duration) - Number(b.duration)
     );
 
   if (!trains.length) {
