@@ -8,6 +8,7 @@ import { getSiteConfig } from "./siteConfig";
 // ─── CONFIGURATION ──────────────────────────────────────────────────────────
 
 const SLIDE_DURATION = 30000;
+const GTB_SLIDE_DURATION = 60000;
 const QUOTES_SLIDE_DURATION = 60000; // Plus long pour laisser défiler tous les devis
 const PLANNING_SLIDE_DURATION = 45000; // Plus long quand le planning défile
 const REFRESH_INTERVAL = 5 * 60 * 1000; // 5 minutes
@@ -752,7 +753,7 @@ function AffairCard({ affair, index, total }) {
 function GtbEnergySlide() {
   const url = "https://gtb-energy-v8-iuuvxwywzkp9hwpnjdqed2.streamlit.app/?mode=tv&embed=true";
   return (
-    <div style={{height: "100%", display: "flex", flexDirection: "column", background: "#101D30", color: "white", padding: "12px 24px", boxSizing: "border-box", gap: 8}}>
+    <div style={{height: "100%", display: "flex", flexDirection: "column", background: "#101D30", color: "white", padding: "6px 24px", boxSizing: "border-box", gap: 4}}>
       <div style={{fontSize: 24, fontWeight: 800}}>Performance énergétique — Démonstration</div>
       <iframe title="Supervision GTB — démonstration" src={url} style={{width: "100%", flex: 1, minHeight: 0, border: 0, borderRadius: 10, background: "#F1F5F9"}} />
     </div>
@@ -3628,6 +3629,7 @@ export default function Dashboard() {
     const empty = isSlideEmpty(SLIDES[slideIdx]);
     let slideDuration = SLIDE_DURATION;
     if (empty) slideDuration = 3000;
+    else if (SLIDES[slideIdx].type === "gtb") slideDuration = GTB_SLIDE_DURATION;
     else if (SLIDES[slideIdx].type === "quotes") slideDuration = QUOTES_SLIDE_DURATION;
     else if (SLIDES[slideIdx].type === "regulatory") slideDuration = 150000; // 2 min 30 pour lire le tableau en défilement automatique
     else if (
@@ -3753,7 +3755,7 @@ export default function Dashboard() {
           <div>
             <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-0.5px" }}>TABLEAU DE BORD</div>
             <div style={{ fontSize: 13, color: "#9CA3AF", fontWeight: 500, marginTop: 3 }}>
-              {SITE.name} · Slide {slideIdx + 1} / {SLIDES.length} · rotation auto {SITE.id === "rhapsody" && currentSlide.type === "planning" ? "45s" : "30s"}
+              {SITE.name} · Slide {slideIdx + 1} / {SLIDES.length} · rotation auto {currentSlide.type === "gtb" ? "60s" : SITE.id === "rhapsody" && currentSlide.type === "planning" ? "45s" : "30s"}
             </div>
           </div>
           <div style={{
