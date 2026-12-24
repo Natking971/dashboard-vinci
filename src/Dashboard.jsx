@@ -379,6 +379,7 @@ const SLIDES = [
   { id: "ehpg", type: "ehpg", label: "EHPG", image: "/ehpg-electrisation.png", alt: "EHPG — Électrisation lors d’un dépannage" },
   { id: "ehpg2", type: "ehpg", label: "EHPG 2", image: "/vat-regles-art.png", alt: "Faire une VAT dans les règles de l’art" },
   { id: "quote", type: "quote" },
+  ...(SITE.id === "lpdl" ? [{ id: "gtb", type: "gtb" }] : []),
   { id: "planning", type: "planning" },
   ...(SITE.id === "lpdl" ? [{ id: "regulatory", type: "regulatory", label: "Contrôle réglementaire" }] : []),
   ...TENANTS.map(t => ({ id: t.id, type: "tenant", tenantId: t.id })),
@@ -744,6 +745,16 @@ function AffairCard({ affair, index, total }) {
           </span>
         </div>
       </div>
+    </div>
+  );
+}
+
+function GtbEnergySlide() {
+  const url = "https://gtb-energy-v8-iuuvxwywzkp9hwpnjdqed2.streamlit.app/?embed=true";
+  return (
+    <div style={{height: "100%", display: "flex", flexDirection: "column", background: "#101D30", color: "white", padding: "12px 24px", boxSizing: "border-box", gap: 8}}>
+      <div style={{fontSize: 24, fontWeight: 800}}>Performance énergétique — Démonstration</div>
+      <iframe title="Supervision GTB — démonstration" src={url} style={{width: "100%", flex: 1, minHeight: 0, border: 0, borderRadius: 10, background: "#F1F5F9"}} />
     </div>
   );
 }
@@ -3694,6 +3705,7 @@ export default function Dashboard() {
     : currentSlide.type === "weather" ? "#0EA5E9"
     : currentSlide.type === "quote" ? "#8B5CF6"
     : currentSlide.type === "transport" ? "#10B981"
+    : currentSlide.type === "gtb" ? "#008C95"
     : currentSlide.type === "regulatory" ? "#0F766E"
     : "#1D4ED8";
   const totalUrgent = Object.values(affairs).flat().filter(a => a.urgent).length;
@@ -3787,31 +3799,6 @@ export default function Dashboard() {
             </div>
           )}
         </div>
-        {SITE.id === "lpdl" && (
-  <a
-    href="https://gtb-energy-v8-iuuvxwywzkp9hwpnjdqed2.streamlit.app/"
-    target="_blank"
-    rel="noopener noreferrer"
-    style={{
-      marginLeft: "auto",
-      marginRight: 24,
-      backgroundColor: "#0369A1",
-      color: "white",
-      padding: "12px 20px",
-      borderRadius: 10,
-      fontSize: 15,
-      fontWeight: 700,
-      textDecoration: "none",
-      display: "flex",
-      alignItems: "center",
-      gap: 8,
-      border: "1px solid #38BDF8",
-      cursor: "pointer",
-    }}
-  >
-    Supervision GTB
-  </a>
-)}
         <div style={{ textAlign: "right" }}>
           <div style={{ fontSize: 44, fontWeight: 500, fontFamily: "'DM Mono', monospace", letterSpacing: "-1.5px", lineHeight: 1 }}>{timeStr}</div>
           <div style={{ fontSize: 13, color: "#9CA3AF", marginTop: 6, textTransform: "capitalize" }}>{dateStr}</div>
@@ -3851,6 +3838,9 @@ export default function Dashboard() {
           } else if (s.type === "onesite") {
             label = "ONESITE";
             accentColor = ONESITE_ACCENT;
+          } else if (s.type === "gtb") {
+            label = "SUPERVISION GTB";
+            accentColor = "#008C95";
           } else if (s.type === "planning") {
             label = s.week === "next" ? "PLAN. PROCH." : "ÉQUIPE";
             accentColor = s.week === "next" ? "#0E7490" : "#3B82F6";
@@ -3878,7 +3868,7 @@ export default function Dashboard() {
           }
           return (
             <div key={s.id} style={{
-              padding: isActive ? "8px 18px" : "8px 14px",
+              padding: SITE.id === "lpdl" ? "8px 10px" : (isActive ? "8px 18px" : "8px 14px"),
               borderRadius: 22,
               backgroundColor: isActive ? accentColor : "#F3F4F6",
               color: isActive ? "white" : "#6B7280",
@@ -3895,6 +3885,7 @@ export default function Dashboard() {
         overflow: "hidden",
         animation: "fadeIn 0.5s ease",
       }}>
+        {currentSlide.type === "gtb" && <GtbEnergySlide />}
         {currentSlide.type === "goldenRules" && <GoldenRulesSlide />}
         {currentSlide.type === "ehpg" && (
           <EhpgSlide image={currentSlide.image} alt={currentSlide.alt} />
