@@ -3787,6 +3787,31 @@ export default function Dashboard() {
             </div>
           )}
         </div>
+        {SITE.id === "lpdl" && (
+  <a
+    href="https://gtb-energy-v8-iuuvxwywzkp9hwpnjdqed2.streamlit.app/"
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{
+      marginLeft: "auto",
+      marginRight: 24,
+      backgroundColor: "#0369A1",
+      color: "white",
+      padding: "12px 20px",
+      borderRadius: 10,
+      fontSize: 15,
+      fontWeight: 700,
+      textDecoration: "none",
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      border: "1px solid #38BDF8",
+      cursor: "pointer",
+    }}
+  >
+    Supervision GTB
+  </a>
+)}
         <div style={{ textAlign: "right" }}>
           <div style={{ fontSize: 44, fontWeight: 500, fontFamily: "'DM Mono', monospace", letterSpacing: "-1.5px", lineHeight: 1 }}>{timeStr}</div>
           <div style={{ fontSize: 13, color: "#9CA3AF", marginTop: 6, textTransform: "capitalize" }}>{dateStr}</div>
