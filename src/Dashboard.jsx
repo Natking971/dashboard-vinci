@@ -750,7 +750,7 @@ function AffairCard({ affair, index, total }) {
 }
 
 function GtbEnergySlide() {
-  const url = "https://gtb-energy-v8-iuuvxwywzkp9hwpnjdqed2.streamlit.app/?embed=true";
+  const url = "https://gtb-energy-v8-iuuvxwywzkp9hwpnjdqed2.streamlit.app/?mode=tv&embed=true";
   return (
     <div style={{height: "100%", display: "flex", flexDirection: "column", background: "#101D30", color: "white", padding: "12px 24px", boxSizing: "border-box", gap: 8}}>
       <div style={{fontSize: 24, fontWeight: 800}}>Performance énergétique — Démonstration</div>
