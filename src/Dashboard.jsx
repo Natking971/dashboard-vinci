@@ -780,7 +780,7 @@ function GtbEnergySlide() {
   const dateAt = offset => {const d = new Date(`${day}T00:00:00Z`); d.setUTCDate(d.getUTCDate()+offset); return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0,10);};
   const dateLabel = d => d ? d.split('-').reverse().join('/') : '—';
   const number = n => n == null ? '—' : n.toLocaleString('fr-FR',{maximumFractionDigits:2});
-  const valid = (r,e,u) => r.energie === e && String(r.unite).toLowerCase().replace('³','3') === u.toLowerCase() && Number.isFinite(r.consommation);
+  const valid = (r,e,u) => r.energie === e && String(r.unite).trim().toLowerCase().replace('³','3') === u.trim().toLowerCase().replace('³','3') && Number.isFinite(r.consommation);
   const sum = a => a.length ? a.reduce((s,r)=>s+r.consommation,0) : null;
   const total = (d,e,u) => sum(rows.filter(r=>r.jour===d && valid(r,e,u)));
   const metrics = [['ELEC','Électricité','kWh','#60A5FA'],['EAU','Eau froide','m³','#22D3EE'],['EC','Eau chaude','kWh','#FB923C'],['EG','Eau glacée','kWh','#A78BFA']];
