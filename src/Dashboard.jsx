@@ -761,12 +761,12 @@ function GtbEnergySlide() {
       controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);
       try {
-        const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-        if (!key) throw new Error('Clé publiable non configurée');
-        const response = await fetch('https://iysrfyewuuqxvjxentbe.supabase.co/rest/v1/v_energie_tv_demo?select=*&order=jour.desc&limit=1000', {headers: {apikey: key}, signal: controller.signal, cache: 'no-store'});
+        const response = await fetch('/api/energie', {signal: controller.signal, cache: 'no-store'});
         if (!response.ok) throw new Error(`API HTTP ${response.status}`);
-        const data = await response.json();
-        if (!Array.isArray(data)) throw new Error('Réponse inattendue');
+        const payload = await response.json();
+        if (payload.success !== true || payload.mode !== 'DEMO' || !Array.isArray(payload.bilan_journalier)) throw new Error('Réponse démo inattendue');
+        const data = payload.bilan_journalier;
+        if (data.some(r => r.locataire !== 'ZONE_TEST')) throw new Error('Données hors démonstration refusées');
         const normalized = data.map(r => ({...r, energie: String(r.energie ?? r['énergie'] ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase(), unite: r.unite ?? r['unité'] ?? r.unir, consommation: r.consommation == null ? null : Number(r.consommation)})).map(r => ({...r, energie: r.energie.startsWith('ELEC') ? 'ELEC' : r.energie}));
         if (active) {setRows(normalized); setStatus(normalized.length ? '' : 'Aucune donnée disponible');}
       } catch (e) {if (active) setStatus(`Lecture indisponible : ${e.message}`);}
@@ -798,7 +798,7 @@ function GtbEnergySlide() {
       <div style={{...panel,display:'flex',flexDirection:'column',gap:12,minHeight:0}}><strong style={{fontSize:'clamp(17px,1.5vw,26px)'}}>Électricité — 7 derniers jours (kWh)</strong><div style={{display:'flex',alignItems:'stretch',flex:1,minHeight:0,gap:10}}>{series.map((r,i)=><div key={i} style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',justifyContent:'flex-end',alignItems:'center',gap:5}}><div style={{flex:1,width:'100%',display:'flex',flexDirection:'column',justifyContent:'flex-end',alignItems:'center',minHeight:0}}><span style={{fontSize:'clamp(11px,1vw,18px)'}}>{number(r.value)}</span><div style={{width:'65%',height:`${Math.max(0,(r.value??0)/max)*80}%`,background:'#60A5FA',borderRadius:'5px 5px 0 0'}}/></div><span style={{fontSize:'clamp(13px,1.2vw,20px)',fontWeight:700}}>{r.day ? dateLabel(r.day).slice(0,5):'—'}</span></div>)}</div></div>
       <div style={{...panel,display:'flex',flexDirection:'column',gap:12,minHeight:0,overflow:'hidden'}}><strong style={{fontSize:'clamp(17px,1.5vw,26px)'}}>Électricité par zone (kWh)</strong>{tenants.length ? tenants.slice(0,8).map(r=><div key={r.name} style={{display:'flex',flexDirection:'column',gap:5}}><div style={{display:'flex',justifyContent:'space-between',fontSize:'clamp(14px,1.2vw,20px)'}}><span>{r.name}</span><strong>{number(r.value)}</strong></div><div style={{height:'clamp(8px,1.7vh,20px)',background:'#293C55',borderRadius:4}}><div style={{height:'100%',width:`${Math.max(0,r.value/tenantMax)*100}%`,background:'#60A5FA',borderRadius:4}}/></div></div>):<div style={{color:'#CBD5E1'}}>Aucune donnée disponible</div>}</div>
     </div>
-    <div style={{fontSize:'clamp(12px,1vw,16px)',color:'#94A3B8'}}>Source : Supabase démo · Actualisation source : {updated ? new Date(updated).toLocaleString('fr-FR',{timeZone:'Europe/Paris'}) : '—'} · Lecture à chaque passage et toutes les 5 min si la slide reste ouverte · Couverture non certifiée</div>
+    <div style={{fontSize:'clamp(12px,1vw,16px)',color:'#94A3B8'}}>Source : API énergie / Supabase démo · Actualisation source : {updated ? new Date(updated).toLocaleString('fr-FR',{timeZone:'Europe/Paris'}) : '—'} · Lecture à chaque passage et toutes les 5 min si la slide reste ouverte · Couverture non certifiée</div>
   </div>;
 }
 
